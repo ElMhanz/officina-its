@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -56,6 +57,14 @@ public class OfficinaResource {
         } catch (DateTimeParseException e) {
             throw new ErroreOfficina(400, "Data non valida, usare AAAA-MM-GG");
         }
+    }
+
+    @GET
+    @Path("/ingressi/presenti/export.xlsx")
+    @Produces(ElencoExcel.FORMATO)
+    public Response excel() throws SQLException, IOException {
+        return Response.ok(ElencoExcel.scrivi(ingressi.presenti()), ElencoExcel.FORMATO)
+                .header("Content-Disposition", "attachment; filename=presenti.xlsx").build();
     }
 
     private static String testo(String valore) {
